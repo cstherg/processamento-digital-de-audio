@@ -190,7 +190,7 @@ O processamento foi realizado sobre gravações armazenadas, sem avaliação de 
 Projeto desenvolvido na disciplina **Processamento Digital de Sinais**, curso de Engenharia de Computação — Universidade Federal Rural do Semi-Árido (UFERSA), 2026.2.
 
 - Stheffany da Câmara Guilhermino — [@cstherg](https://github.com/cstherg)
-- Karllos Eduardo de Lima Costa
+- Karllos Eduardo de Lima Costa — [@karlloscosta](https://github.com/karlloscosta)
 
 Docente: Profª. Sâmara de Cavalcante Paiva.
 
