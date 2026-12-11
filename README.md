@@ -13,14 +13,14 @@
 
 ## Sobre o projeto
 
-Aplicação de técnicas de processamento digital de sinais à separação aproximada de tuba e flautim e à redução de ruído em uma gravação musical. O projeto integra análise no domínio da frequência, projeto e discretização de filtros, implementação computacional e avaliação quantitativa dos resultados. As etapas implementadas estão sintetizadas na tabela a seguir.
+Aplicação de técnicas de processamento digital de sinais à separação aproximada de tuba e flautim e à redução de ruído em uma gravação musical. O projeto integra análise espectral, projeto de filtros digitais e avaliação quantitativa dos resultados. A tabela sintetiza as principais etapas.
 
 <table align="center">
   <thead><tr><th>Etapa</th><th>Implementação</th></tr></thead>
   <tbody>
-    <tr><td>Análise espectral</td><td>FFT e estimativa de potência por Welch</td></tr>
+    <tr><td>Análise espectral</td><td>FFT e densidade espectral de potência por Welch</td></tr>
     <tr><td>Separação de instrumentos</td><td>Filtros IIR Butterworth passa-baixas e passa-altas</td></tr>
-    <tr><td>Discretização</td><td>Transformação bilinear e cascatas de biquads</td></tr>
+    <tr><td>Discretização e implementação</td><td>Transformação bilinear e seções de segunda ordem (SOS)</td></tr>
     <tr><td>Redução de ruído</td><td>Subtração espectral de potência via STFT</td></tr>
     <tr><td>Avaliação</td><td>Relação sinal-ruído (SNR) e análise espectral</td></tr>
   </tbody>
@@ -34,7 +34,7 @@ O diagrama a seguir apresenta as etapas de separação dos instrumentos (Sinal 1
   <img src="assets/fluxo_processamento.png" width="800" alt="Fluxo de separação por filtros Butterworth e redução de ruído por subtração espectral"/>
 </p>
 
-Os dois sinais de entrada correspondem à mesma composição musical, sendo o segundo contaminado por ruído. Os arquivos estão alinhados temporalmente e possuem 936.048 amostras, duração de 19,501 s, taxa de 48 kHz e formato mono WAV PCM de 16 bits.
+O Sinal 1 é a gravação de referência e o Sinal 2 corresponde à mesma gravação com ruído. Ambos estão alinhados temporalmente e possuem 936.048 amostras, duração de 19,501 s e frequência de amostragem de 48 kHz (WAV mono, PCM16).
 
 ## Desenvolvimento e implementação
 
@@ -77,7 +77,7 @@ O filtro passa-baixas preserva predominantemente o registro grave da tuba; o pas
   </tbody>
 </table>
 
-A avaliação da separação é fundamentada na resposta em frequência dos filtros e na densidade espectral de potência das saídas, apresentadas no gráfico a seguir.
+O gráfico apresenta a resposta em frequência dos filtros e a densidade espectral de potência das saídas.
 
 <p align="center">
   <img src="assets/separacao_instrumentos.png" width="800" alt="Resposta em frequência dos filtros e densidade espectral das saídas de tuba e flautim"/>
@@ -91,7 +91,7 @@ A subtração espectral de potência utiliza a STFT para estimar e atenuar compo
 
 A configuração selecionada entre 18 combinações foi uma janela Hann de 4.096 amostras, sobreposição de 75% e fator de subtração 4. Os 40% finais foram reservados para verificação temporal, sem reajustar os parâmetros.
 
-Como referência convencional, foi utilizado um filtro passa-baixas Butterworth de 6ª ordem, com corte em 2.200 Hz e aplicação nos dois sentidos.
+Para comparação, foi utilizado um filtro passa-baixas Butterworth de 6ª ordem, com corte em 2.200 Hz e aplicação nos dois sentidos, separadamente nos trechos de ajuste e verificação.
 
 ## Resultados experimentais
 
@@ -118,7 +118,7 @@ A comparação foi feita na mesma escala PCM16, com o Sinal 1 como referência e
 
 ### Validação numérica complementar
 
-Após a entrega acadêmica, foi avaliada a sensibilidade da implementação em cascatas SOS à precisão aritmética. Comparou-se a saída do filtro em precisão simples (float32) com a saída em precisão dupla (float64), mantida como referência numérica, antes da conversão para PCM16. A tabela apresenta o erro RMS e o erro absoluto máximo, em unidades de amplitude normalizada.
+A sensibilidade numérica dos filtros implementados em cascatas SOS foi avaliada comparando as saídas em precisão simples (`float32`) e dupla (`float64`), adotando esta última como referência antes da conversão para PCM16. A tabela apresenta o erro RMS e o erro absoluto máximo em amplitude normalizada.
 
 <table align="center">
   <thead><tr><th>Filtro</th><th>Erro RMS</th><th>Erro absoluto máximo</th></tr></thead>
@@ -128,11 +128,11 @@ Após a entrega acadêmica, foi avaliada a sensibilidade da implementação em c
   </tbody>
 </table>
 
-O erro RMS corresponde à raiz da média do quadrado da diferença entre as duas saídas. Trata-se de uma comparação de precisão numérica, não de erro de separação ou de uma estimativa do erro absoluto em relação à solução exata.
+Os erros quantificam a diferença entre as duas precisões aritméticas, não a qualidade da separação dos instrumentos nem o desvio em relação à solução exata.
 
 ### Atraso de grupo
 
-Os filtros IIR de separação apresentam fase não linear. O atraso de grupo foi calculado pela derivada negativa da fase em relação à frequência angular, por diferença central de ±0,1 Hz. A tabela reúne os valores em frequências representativas dos registros preservados, reproduzidos na revisão do portfólio.
+Os filtros IIR de separação apresentam fase não linear. O atraso de grupo foi calculado pela derivada negativa da fase em relação à frequência angular, por diferença central de ±0,1 Hz. A tabela apresenta os valores em frequências representativas dos instrumentos.
 
 <table align="center">
   <thead><tr><th>Filtro</th><th>Frequência</th><th>Atraso de grupo</th></tr></thead>
@@ -177,11 +177,13 @@ python src/visuais.py --processados resultados/reproducao --saida resultados/rep
 python src/validacao.py --saida resultados/reproducao
 ```
 
-Os scripts exportam os WAVs, as figuras e as medidas experimentais. Os quatro WAVs processados foram reproduzidos byte a byte a partir dos sinais da entrega acadêmica durante a revisão do portfólio.
+Os scripts exportam os WAVs, as figuras e as medidas experimentais a partir dos sinais utilizados no desenvolvimento do projeto acadêmico. Na verificação de reprodução, os quatro WAVs gerados foram idênticos aos arquivos processados disponíveis no repositório.
 
 ## Limitações
 
-A separação por bandas é aproximada, pois harmônicos dos instrumentos podem compartilhar frequências. A avaliação da redução de ruído foi realizada sobre as duas gravações da atividade, incluindo uma verificação temporal na mesma gravação; não comprova generalização para outros sinais ou superioridade universal sobre filtros convencionais. O processamento foi realizado sobre gravações armazenadas. Não foram medidos tempo de execução por amostra, latência de ponta a ponta ou desempenho em aquisição ao vivo; portanto, não se afirma operação em tempo real.
+A separação espectral é aproximada devido à possível sobreposição de harmônicos dos instrumentos. Os resultados da redução de ruído estão restritos aos sinais analisados experimentalmente.
+
+O processamento foi realizado sobre gravações armazenadas, sem avaliação de desempenho em tempo real.
 
 ## Autoria
 
